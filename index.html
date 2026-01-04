@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Akaeid App Hub</title>
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #1E1E2F;
+            --secondary: #2D2D44;
+            --accent: #FF6B6B;
+            --text-main: #ffffff;
+            --text-sub: #b3b3b3;
+            --bg-body: #12121f;
+            --card-radius: 16px;
+            --shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+
+        [data-theme="light"] {
+            --primary: #ffffff;
+            --secondary: #f4f4f9;
+            --accent: #FF6B6B;
+            --text-main: #1E1E2F;
+            --text-sub: #666;
+            --bg-body: #f8f9fa;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        body { font-family: 'Roboto', sans-serif; background: var(--bg-body); color: var(--text-main); transition: 0.3s; padding-bottom: 80px; }
+        h1, h2, h3 { font-family: 'Poppins', sans-serif; }
+        a { text-decoration: none; }
+
+        /* Header */
+        header { background: var(--primary); padding: 15px 20px; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 10px rgba(0,0,0,0.1); display: flex; align-items: center; justify-content: space-between; }
+        .logo { font-size: 1.2rem; font-weight: 600; color: var(--accent); display: flex; align-items: center; gap: 10px; }
+        .theme-toggle { background: none; border: none; color: var(--text-main); font-size: 1.2rem; cursor: pointer; }
+
+        /* Search & Filter */
+        .controls { padding: 15px 20px; }
+        .search-bar { background: var(--secondary); border-radius: 25px; padding: 10px 20px; display: flex; align-items: center; box-shadow: var(--shadow); }
+        .search-bar input { background: transparent; border: none; color: var(--text-main); width: 100%; margin-left: 10px; outline: none; font-size: 1rem; }
+        
+        .categories { display: flex; gap: 10px; overflow-x: auto; padding: 10px 20px; scrollbar-width: none; }
+        .categories::-webkit-scrollbar { display: none; }
+        .cat-chip { background: var(--secondary); padding: 8px 16px; border-radius: 20px; font-size: 0.9rem; white-space: nowrap; cursor: pointer; transition: 0.2s; border: 1px solid transparent; }
+        .cat-chip.active { background: var(--accent); color: white; border-color: var(--accent); }
+
+        /* App Grid */
+        .section-title { padding: 10px 20px; font-size: 1.1rem; opacity: 0.9; margin-top: 10px; }
+        .app-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 15px; padding: 0 20px; }
+        
+        /* App Card */
+        .app-card { background: var(--secondary); border-radius: var(--card-radius); overflow: hidden; padding: 15px; position: relative; box-shadow: var(--shadow); transition: transform 0.2s; display: flex; flex-direction: column; align-items: center; text-align: center; cursor: pointer; }
+        .app-card:active { transform: scale(0.98); }
+        .app-icon { width: 70px; height: 70px; border-radius: 14px; object-fit: cover; margin-bottom: 10px; background: #000; }
+        .app-name { font-weight: 600; font-size: 1rem; margin-bottom: 5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; width: 100%; }
+        .app-desc { font-size: 0.8rem; color: var(--text-sub); height: 32px; overflow: hidden; width: 100%; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+        .dl-btn-sm { margin-top: 10px; background: var(--accent); color: white; border: none; padding: 6px 20px; border-radius: 20px; font-size: 0.8rem; width: 100%; font-weight: 500; }
+
+        /* Modal */
+        .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 1000; display: none; justify-content: center; align-items: flex-end; opacity: 0; transition: opacity 0.3s; }
+        .modal.open { display: flex; opacity: 1; }
+        .modal-content { background: var(--primary); width: 100%; max-width: 600px; border-radius: 25px 25px 0 0; padding: 25px; height: 85vh; overflow-y: auto; animation: slideUp 0.3s forwards; position: relative; }
+        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+        
+        .modal-header { display: flex; gap: 15px; align-items: center; margin-bottom: 20px; }
+        .modal-icon { width: 80px; height: 80px; border-radius: 18px; }
+        .modal-title h2 { margin-bottom: 5px; font-size: 1.3rem; }
+        .modal-badge { font-size: 0.8rem; background: var(--secondary); padding: 4px 10px; border-radius: 5px; color: var(--text-sub); }
+        .modal-dl-btn { background: var(--accent); color: white; width: 100%; padding: 15px; border-radius: 12px; border: none; font-size: 1.1rem; font-weight: 600; margin-bottom: 20px; display: block; text-align: center; }
+        .modal-desc { line-height: 1.6; color: var(--text-sub); margin-bottom: 20px; font-size: 0.95rem; }
+        .close-modal { position: absolute; top: 15px; right: 20px; font-size: 1.5rem; color: var(--text-sub); background: none; border: none; cursor: pointer; }
+
+        /* Loading */
+        #loading { text-align: center; padding: 50px; color: var(--text-sub); }
+
+        /* Bottom Nav */
+        .bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; background: var(--primary); display: flex; justify-content: space-around; padding: 12px 0; border-top: 1px solid rgba(255,255,255,0.05); z-index: 90; }
+        .nav-item { color: var(--text-sub); text-align: center; font-size: 0.8rem; cursor: pointer; }
+        .nav-item.active { color: var(--accent); }
+        .nav-item i { font-size: 1.2rem; display: block; margin-bottom: 4px; }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo"><i class="fab fa-android"></i> Akaeid Hub</div>
+        <button class="theme-toggle" onclick="toggleTheme()"><i class="fas fa-moon"></i></button>
+    </header>
+
+    <div class="controls">
+        <div class="search-bar">
+            <i class="fas fa-search" style="color: var(--text-sub);"></i>
+            <input type="text" id="searchInput" placeholder="Search apps..." oninput="filterApps()">
+        </div>
+    </div>
+
+    <div class="categories" id="catContainer">
+        <div class="cat-chip active" onclick="filterCategory('All')">All</div>
+        <!-- Categories injected via JS -->
+    </div>
+
+    <div id="contentArea">
+        <h2 class="section-title">Latest Apps</h2>
+        <div id="loading"><i class="fas fa-spinner fa-spin"></i> Loading Apps...</div>
+        <div class="app-grid" id="appGrid"></div>
+    </div>
+
+    <!-- App Details Modal -->
+    <div class="modal" id="appModal" onclick="if(event.target === this) closeModal()">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeModal()">&times;</button>
+            <div class="modal-header">
+                <img src="" id="mIcon" class="modal-icon" alt="Icon">
+                <div class="modal-title">
+                    <h2 id="mName">App Name</h2>
+                    <span class="modal-badge" id="mCat">Category</span>
+                </div>
+            </div>
+            <a href="#" id="mLink" class="modal-dl-btn" target="_blank"><i class="fas fa-download"></i> Download Now</a>
+            <h3>About this app</h3>
+            <p class="modal-desc" id="mDesc">Description goes here...</p>
+        </div>
+    </div>
+
+    <div class="bottom-nav">
+        <div class="nav-item active" onclick="resetFilters()"><i class="fas fa-home"></i>Home</div>
+        <div class="nav-item" onclick="filterCategory('Popular')"><i class="fas fa-fire"></i>Popular</div>
+        <div class="nav-item"><i class="fas fa-cog"></i>Settings</div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js";
+        import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-database.js";
+
+        // TODO: Replace with your Firebase Config
+        const firebaseConfig = {
+  apiKey: "AIzaSyA9AX3Lgnqeq_8DHhsRqI-3DWvPCzBN-tI",
+  authDomain: "fire-55861.firebaseapp.com",
+  databaseURL: "https://fire-55861-default-rtdb.firebaseio.com",
+  projectId: "fire-55861",
+  storageBucket: "fire-55861.firebasestorage.app",
+  messagingSenderId: "453917271472",
+  appId: "1:453917271472:web:9f5b20893d63bbb2d26275"
+};
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+        const appsRef = ref(db, 'apps');
+
+        let allApps = [];
+        let currentCategory = 'All';
+
+        // Real-time Listener
+        onValue(appsRef, (snapshot) => {
+            document.getElementById('loading').style.display = 'none';
+            const data = snapshot.val();
+            allApps = [];
+            const categories = new Set();
+            
+            if (data) {
+                Object.keys(data).forEach(key => {
+                    const app = data[key];
+                    if (app.visible !== "false") { // Check string or boolean
+                        app.id = key;
+                        allApps.push(app);
+                        if(app.category) categories.add(app.category);
+                    }
+                });
+            }
+            
+            renderCategories(Array.from(categories));
+            filterApps(); // Render grid based on current filters
+        });
+
+        // Expose functions to window for HTML onclick events
+        window.renderApps = function(appList) {
+            const grid = document.getElementById('appGrid');
+            grid.innerHTML = '';
+            
+            appList.forEach(app => {
+                const card = document.createElement('div');
+                card.className = 'app-card';
+                card.onclick = () => openModal(app);
+                card.innerHTML = `
+                    <img src="${app.image}" class="app-icon" alt="${app.name}" onerror="this.src='https://via.placeholder.com/70'">
+                    <div class="app-name">${app.name}</div>
+                    <div class="app-desc">${app.description}</div>
+                    <button class="dl-btn-sm">GET</button>
+                `;
+                grid.appendChild(card);
+            });
+        };
+
+        window.renderCategories = function(cats) {
+            const container = document.getElementById('catContainer');
+            // Keep "All" button
+            let html = '<div class="cat-chip ' + (currentCategory === 'All' ? 'active' : '') + '" onclick="filterCategory(\'All\')">All</div>';
+            cats.forEach(c => {
+                html += `<div class="cat-chip ${currentCategory === c ? 'active' : ''}" onclick="filterCategory('${c}')">${c}</div>`;
+            });
+            container.innerHTML = html;
+        };
+
+        window.filterCategory = function(cat) {
+            currentCategory = cat;
+            // Update chip styles manually to avoid flicker or wait for renderCategories
+            const chips = document.querySelectorAll('.cat-chip');
+            chips.forEach(chip => {
+                chip.classList.toggle('active', chip.innerText === cat);
+            });
+            
+            filterApps();
+        };
+
+        window.filterApps = function() {
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            
+            let filtered = allApps.filter(app => {
+                const matchesSearch = app.name.toLowerCase().includes(search);
+                const matchesCat = currentCategory === 'All' ? true : 
+                                   currentCategory === 'Popular' ? app.priority === 'popular' : 
+                                   app.category === currentCategory;
+                return matchesSearch && matchesCat;
+            });
+            
+            // Sort: Popular first by default if 'All'
+            if(currentCategory === 'All') {
+                filtered.sort((a, b) => (b.priority === 'popular' ? 1 : 0) - (a.priority === 'popular' ? 1 : 0));
+            }
+
+            renderApps(filtered);
+        };
+
+        window.openModal = function(app) {
+            document.getElementById('mIcon').src = app.image;
+            document.getElementById('mName').innerText = app.name;
+            document.getElementById('mCat').innerText = app.category;
+            document.getElementById('mDesc').innerText = app.description;
+            document.getElementById('mLink').href = app.downloadLink;
+            document.getElementById('appModal').classList.add('open');
+        };
+
+        window.closeModal = function() {
+            document.getElementById('appModal').classList.remove('open');
+        };
+
+        window.resetFilters = function() {
+            document.getElementById('searchInput').value = '';
+            filterCategory('All');
+        };
+
+        // Dark Mode Logic
+        window.toggleTheme = function() {
+            const body = document.body;
+            const btn = document.querySelector('.theme-toggle i');
+            if (body.getAttribute('data-theme') === 'light') {
+                body.setAttribute('data-theme', 'dark');
+                btn.className = 'fas fa-moon';
+            } else {
+                body.setAttribute('data-theme', 'light');
+                btn.className = 'fas fa-sun';
+            }
+        };
+    </script>
+</body>
+</html>
